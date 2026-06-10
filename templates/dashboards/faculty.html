@@ -1,0 +1,285 @@
+{% extends 'base_premium.html' %}
+{% block page_title %}Faculty Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="welcome-banner" style="background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);">
+            <div class="welcome-content">
+                <h1 class="welcome-title">Welcome back, Professor {{ user.get_full_name|default:user.username }}! 👋</h1>
+                <p class="welcome-subtitle">Here is an overview of your classes and assigned upcoming evaluations.</p>
+                
+                <div class="welcome-stats">
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-value">{{ total_subjects|default:0 }}</div>
+                        <div class="welcome-stat-label">Courses Taught</div>
+                    </div>
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-value">{{ total_students|default:120 }}</div>
+                        <div class="welcome-stat-label">Total Students</div>
+                    </div>
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-value">{{ pending_evaluations|default:0 }}</div>
+                        <div class="welcome-stat-label">Pending Exams to Score</div>
+                    </div>
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-value">{{ todays_classes|default:0 }}</div>
+                        <div class="welcome-stat-label">Today's Classes</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="welcome-actions d-none d-lg-block">
+                <button class="btn btn-light text-primary">
+                    <i class="fas fa-calendar-alt me-2"></i> View Schedule
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <!-- Courses Card -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card animate-fade-in delay-1">
+            <div class="stat-card-header">
+                <div>
+                    <h6 class="stat-card-title">Assigned Courses</h6>
+                </div>
+                <div class="stat-card-icon primary">
+                    <i class="fas fa-book-open"></i>
+                </div>
+            </div>
+            <div class="stat-card-value">
+                <span class="counter-animate" data-target="{{ total_subjects }}">0</span>
+            </div>
+            <div class="stat-card-footer positive">
+                <i class="fas fa-check-circle me-1"></i>
+                <span>All Syllabus Updated</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Students Card -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card animate-fade-in delay-2">
+            <div class="stat-card-header">
+                <div>
+                    <h6 class="stat-card-title">Total Students</h6>
+                </div>
+                <div class="stat-card-icon success">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+            <div class="stat-card-value">
+                <span class="counter-animate" data-target="{{ total_students }}">0</span>
+            </div>
+            <div class="stat-card-footer positive">
+                <i class="fas fa-arrow-up me-1"></i>
+                <span>+15 relative to last sem</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Evauations Card -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card animate-fade-in delay-3">
+            <div class="stat-card-header">
+                <div>
+                    <h6 class="stat-card-title">Pending Evaluations</h6>
+                </div>
+                <div class="stat-card-icon warning">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+            </div>
+            <div class="stat-card-value">
+                <span class="counter-animate" data-target="{{ pending_evaluations }}">0</span>
+            </div>
+            <div class="stat-card-footer negative">
+                <i class="fas fa-clock me-1"></i>
+                <span>Due in 2 days</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Today's Classes Card -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card animate-fade-in delay-4">
+            <div class="stat-card-header">
+                <div>
+                    <h6 class="stat-card-title">Today's Classes</h6>
+                </div>
+                <div class="stat-card-icon info">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+            </div>
+            <div class="stat-card-value">
+                <span class="counter-animate" data-target="{{ todays_classes }}">0</span>
+            </div>
+            <div class="stat-card-footer neutral">
+                <i class="fas fa-bullhorn me-1 text-info"></i>
+                <span>Next class in 45 mins</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts and Details -->
+<div class="row g-4 mb-4">
+    <!-- Class Attendance Average Widget -->
+    <div class="col-lg-7">
+        <div class="widget-card animate-fade-in">
+            <div class="widget-card-header">
+                <h5 class="widget-card-title">Average Attendance by Course (%)</h5>
+            </div>
+            <div class="widget-card-body">
+                <canvas id="facultyAttendanceChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assigned Subjects List -->
+    <div class="col-lg-5">
+        <div class="widget-card animate-fade-in delay-1">
+            <div class="widget-card-header">
+                <h5 class="widget-card-title">Your Subjects</h5>
+            </div>
+            <div class="widget-card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for subject in subjects %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 border-0">
+                        <div class="d-flex align-items-center">
+                            <div class="icon-circle bg-light text-primary me-3">
+                                <i class="fas fa-flask"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">{{ subject.name }}</h6>
+                                <small class="text-muted">{{ subject.code }} • Sem {{ subject.semester }}</small>
+                            </div>
+                        </div>
+                        <button class="btn btn-sm btn-outline-primary rounded-pill px-3">Manage</button>
+                    </div>
+                    {% empty %}
+                    <div class="p-4 text-center">
+                        <i class="fas fa-book text-muted fs-1 mb-2"></i>
+                        <p class="text-muted">No subjects assigned for this semester yet.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="widget-card">
+            <div class="widget-card-header">
+                <h5 class="widget-card-title">Faculty Quick Actions</h5>
+            </div>
+            <div class="widget-card-body">
+                <div class="row g-3">
+                    <div class="col-6 col-md-3">
+                        <a href="#" class="text-decoration-none">
+                            <div class="quick-action-card text-center p-3 rounded">
+                                <i class="fas fa-clipboard-check fs-3 text-primary mb-2"></i>
+                                <p class="mb-0 fw-semibold text-dark">Mark Attendance</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a href="#" class="text-decoration-none">
+                            <div class="quick-action-card text-center p-3 rounded">
+                                <i class="fas fa-marker fs-3 text-success mb-2"></i>
+                                <p class="mb-0 fw-semibold text-dark">Upload Marks</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a href="#" class="text-decoration-none">
+                            <div class="quick-action-card text-center p-3 rounded">
+                                <i class="fas fa-folder-open fs-3 text-info mb-2"></i>
+                                <p class="mb-0 fw-semibold text-dark">Study Material</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a href="{% url 'profile' %}" class="text-decoration-none">
+                            <div class="quick-action-card text-center p-3 rounded">
+                                <i class="fas fa-id-badge fs-3 text-warning mb-2"></i>
+                                <p class="mb-0 fw-semibold text-dark">My Profile</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+{{ attendance_json|json_script:"fac-att-data" }}
+<style>
+.quick-action-card {
+    background: var(--bg-light);
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+}
+.quick-action-card:hover {
+    background: var(--primary-light);
+    border-color: var(--primary-color);
+    transform: translateY(-4px);
+}
+.icon-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const facAttCtx = document.getElementById('facultyAttendanceChart');
+    if (facAttCtx) {
+        const attDataScript = getChartData('fac-att-data');
+        new Chart(facAttCtx, {
+            type: 'bar',
+            data: {
+                labels: attDataScript.labels || ['CS201', 'CS202', 'CS203', 'CS204'],
+                datasets: [{
+                    label: 'Avg Class Attendance %',
+                    data: attDataScript.data || [85, 92, 78, 88],
+                    backgroundColor: 'rgba(124, 58, 237, 0.8)',
+                    borderRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, max: 100, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    function getChartData(scriptId) {
+        const script = document.getElementById(scriptId);
+        if (script) {
+            try { return JSON.parse(script.textContent); } 
+            catch (e) { console.error('Error parsing chart data:', e); }
+        }
+        return { labels: [], data: [] };
+    }
+});
+</script>
+{% endblock %}

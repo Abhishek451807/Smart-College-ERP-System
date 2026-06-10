@@ -1,0 +1,183 @@
+{% extends 'base_premium.html' %}
+{% block page_title %}Fees & Payments{% endblock %}
+
+{% block content %}
+<!-- Due Reminder Alert -->
+{% if pending > 0 %}
+<div class="alert alert-warning border-warning border-opacity-50 border-start border-4 bg-white shadow-sm d-flex align-items-center mb-4 animate-fade-in" role="alert">
+    <div class="bg-warning bg-opacity-10 w-10 h-100 p-2 me-3 rounded d-flex align-items-center justify-content-center">
+        <i class="fas fa-exclamation-triangle text-warning fs-3"></i>
+    </div>
+    <div>
+        <h6 class="fw-bold mb-1 text-dark">Payment Reminder</h6>
+        <p class="mb-0 text-muted small">You have an outstanding balance of <strong>₹{{ pending|floatformat:0 }}</strong> remaining for this semester. Avoid late fees by paying before the due date.</p>
+    </div>
+    <div class="ms-auto text-center ps-3 border-start">
+        <small class="d-block text-muted mb-1">Due Date</small>
+        <span class="fw-bold text-danger">15 May 2026</span>
+    </div>
+</div>
+{% endif %}
+
+<!-- Financial Overview Cards -->
+<div class="row g-4 mb-4">
+    <!-- Total Fees -->
+    <div class="col-md-4">
+        <div class="stat-card animate-fade-in h-100 border-0 shadow-sm" style="background: linear-gradient(135deg, #4361ee 0%, #3f37c9 100%); color: white;">
+            <div class="stat-card-header">
+                <div><h6 class="stat-card-title text-white-50">Total Fees</h6></div>
+                <div class="stat-card-icon bg-white bg-opacity-25 text-white"><i class="fas fa-file-invoice"></i></div>
+            </div>
+            <div class="stat-card-value text-white">
+                ₹{{ total|default:"0"|floatformat:0 }}
+            </div>
+            <div class="stat-card-footer text-white-50 border-top border-white border-opacity-10 pt-3 mt-3">
+                <i class="fas fa-calendar me-1"></i><span>Current Academic Year</span>
+            </div>
+        </div>
+    </div>
+    <!-- Total Paid -->
+    <div class="col-md-4">
+        <div class="stat-card animate-fade-in delay-1 h-100 bg-white border">
+            <div class="stat-card-header">
+                <div><h6 class="stat-card-title">Amount Paid</h6></div>
+                <div class="stat-card-icon success"><i class="fas fa-check-circle"></i></div>
+            </div>
+            <div class="stat-card-value text-success">
+                ₹{{ paid|default:"0"|floatformat:0 }}
+            </div>
+            <div class="stat-card-footer mt-4 pt-3 border-top pb-0">
+                <div class="w-100">
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span>Payment Progress</span>
+                        <span class="fw-bold text-dark">{{ paid_percentage|floatformat:0 }}%</span>
+                    </div>
+                    <div class="progress rounded-pill bg-light" style="height: 6px;">
+                        <div class="progress-bar bg-success rounded-pill" style="width: {{ paid_percentage|floatformat:0 }}%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Total Due -->
+    <div class="col-md-4">
+        <div class="stat-card animate-fade-in delay-2 h-100 bg-white border">
+            <div class="stat-card-header">
+                <div><h6 class="stat-card-title">Pending Due</h6></div>
+                <div class="stat-card-icon danger"><i class="fas fa-exclamation-circle"></i></div>
+            </div>
+            <div class="stat-card-value {% if pending > 0 %}text-danger{% else %}text-muted{% endif %}">
+                ₹{{ pending|default:"0"|floatformat:0 }}
+            </div>
+            <div class="stat-card-footer border-top pt-3 mt-3">
+                {% if pending > 0 %}
+                <button class="btn btn-sm btn-danger w-100 rounded-pill shadow-sm py-2">Pay Now</button>
+                {% else %}
+                <button class="btn btn-sm btn-light w-100 rounded-pill text-success fw-bold py-2" disabled><i class="fas fa-check me-2"></i> All Cleared</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- History & Timeline -->
+<div class="row g-4" id="fees-content">
+    <div class="col-lg-8">
+        <div class="widget-card animate-fade-in delay-3 h-100">
+            <div class="widget-card-header bg-transparent border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="widget-card-title text-uppercase text-muted fw-bold mb-0">Transaction History</h6>
+                <button class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-sm" onclick="exportToPDF('fees-content', 'fees-receipt-{{ request.user.username }}')">
+                    <i class="fas fa-download me-1"></i> Receipts
+                </button>
+            </div>
+            <div class="widget-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="text-muted small text-uppercase bg-light">
+                            <tr>
+                                <th class="py-3 px-4">Receipt / Date</th>
+                                <th class="py-3">Description</th>
+                                <th class="py-3 text-end">Amount</th>
+                                <th class="py-3 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for f in fees %}
+                            <tr>
+                                <td class="px-4">
+                                    <span class="fw-bold text-dark d-block">{{ f.receipt_number|default:"-" }}</span>
+                                    <small class="text-muted">{{ f.payment_date|date:"d M Y"|default:"-" }}</small>
+                                </td>
+                                <td>
+                                    <span class="fw-medium text-dark d-block">Semester {{ request.user.student_profile.semester }} Fee</span>
+                                    <small class="text-muted">Due: {{ f.due_date|date:"d M Y" }}</small>
+                                </td>
+                                <td class="text-end">
+                                    <span class="fw-bold text-dark d-block">₹{{ f.total_amount|floatformat:0 }}</span>
+                                    <small class="text-muted">Paid: ₹{{ f.paid_amount|floatformat:0 }}</small>
+                                </td>
+                                <td class="text-center">
+                                    {% if f.pending_amount <= 0 %}
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-1 rounded-pill">Cleared</span>
+                                    {% elif f.paid_amount > 0 %}
+                                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-3 py-1 rounded-pill text-dark">Partial</span>
+                                    {% else %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-1 rounded-pill">Unpaid</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-5 mx-auto">
+                                    <div class="empty-state-icon bg-light">
+                                        <i class="fas fa-file-invoice-dollar text-muted opacity-50"></i>
+                                    </div>
+                                    <h6 class="fw-bold text-dark mb-1">No Transactions Found</h6>
+                                    <p class="small mb-0">Your fee payment history will appear here.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="widget-card animate-fade-in delay-4 h-100 pb-4">
+            <div class="widget-card-header bg-transparent border-bottom">
+                <h6 class="widget-card-title text-uppercase text-muted fw-bold mb-0">Timeline</h6>
+            </div>
+            <div class="widget-card-body">
+                <div class="timeline mt-2">
+                    <div class="timeline-item pb-4 position-relative">
+                        <div class="timeline-dot bg-white border border-secondary border-2 position-absolute" style="left: -24.5px; top: 0;"></div>
+                        <div class="ps-3 border-start border-2 border-light ms-n3 border-bottom-0 pb-2">
+                            <span class="badge bg-light text-dark mb-1">Upcoming</span>
+                            <h6 class="fw-bold text-dark mb-1">Next Installment Due</h6>
+                            <p class="small text-muted mb-0">May 15, 2026</p>
+                        </div>
+                    </div>
+                    {% for f in fees|slice:":2" %}
+                    <div class="timeline-item pb-4 position-relative">
+                        <div class="timeline-dot {% if f.pending_amount <= 0 %}success{% else %}warning{% endif %} position-absolute" style="left: -24.5px; top: 0;"></div>
+                        <div class="ps-3 border-start border-2 border-light ms-n3 border-bottom-0 pb-2">
+                            <h6 class="fw-bold text-dark mb-1">Payment {% if f.pending_amount <= 0 %}Successful{% else %}Initiated{% endif %}</h6>
+                            <p class="small text-muted mb-0">₹{{ f.paid_amount|floatformat:0 }} received on {{ f.payment_date|date:"d M Y"|default:"-" }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <div class="timeline-item position-relative">
+                        <div class="timeline-dot primary position-absolute" style="left: -24.5px; top: 0;"></div>
+                        <div class="ps-3">
+                            <h6 class="fw-bold text-dark mb-1">Fee Generated</h6>
+                            <p class="small text-muted mb-0">Semester {{ request.user.student_profile.semester }} Fees generated</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,477 @@
+{% extends 'base_premium.html' %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="welcome-banner">
+            <div class="welcome-content">
+                <h1 class="welcome-title">Welcome back, Admin! 👋</h1>
+                <p class="welcome-subtitle">Here's an overview of your institution's performance.</p>
+                
+                <div class="welcome-stats">
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-value">{{ total_students|default:0 }}</div>
+                        <div class="welcome-stat-label">Total Students</div>
+                    </div>
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-value">{{ total_faculty|default:0 }}</div>
+                        <div class="welcome-stat-label">Faculty Members</div>
+                    </div>
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-value">{{ total_departments|default:0 }}</div>
+                        <div class="welcome-stat-label">Departments</div>
+                    </div>
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-value">₹{{ total_fee_collection|default:0 }}</div>
+                        <div class="welcome-stat-label">Fee Collected</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="welcome-actions d-none d-lg-block">
+                <button class="btn btn-light" onclick="window.open('/admin/', '_blank')">
+                    <i class="fas fa-cogs me-2"></i> Django Admin
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <!-- Total Students -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card animate-fade-in delay-1">
+            <div class="stat-card-header">
+                <div>
+                    <h6 class="stat-card-title">Total Students</h6>
+                </div>
+                <div class="stat-card-icon primary">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+            </div>
+            <div class="stat-card-value">
+                <span class="counter-animate" data-target="{{ total_students|default:0 }}">0</span>
+            </div>
+            <div class="stat-card-footer positive">
+                <i class="fas fa-arrow-up me-1"></i>
+                <span>12% this year</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Total Faculty -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card animate-fade-in delay-2">
+            <div class="stat-card-header">
+                <div>
+                    <h6 class="stat-card-title">Faculty Members</h6>
+                </div>
+                <div class="stat-card-icon success">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+            </div>
+            <div class="stat-card-value">
+                <span class="counter-animate" data-target="{{ total_faculty|default:0 }}">0</span>
+            </div>
+            <div class="stat-card-footer neutral">
+                <i class="fas fa-minus me-1"></i>
+                <span>Same as last month</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Fee Collection -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card animate-fade-in delay-3">
+            <div class="stat-card-header">
+                <div>
+                    <h6 class="stat-card-title">Fee Collection</h6>
+                </div>
+                <div class="stat-card-icon warning">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </div>
+            </div>
+            <div class="stat-card-value">
+                ₹<span class="counter-animate" data-target="{{ total_fee_collection|default:0 }}">0</span>
+            </div>
+            <div class="stat-card-footer positive">
+                <i class="fas fa-arrow-up me-1"></i>
+                <span>8% this month</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pending Fees -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card animate-fade-in delay-4">
+            <div class="stat-card-header">
+                <div>
+                    <h6 class="stat-card-title">Pending Fees</h6>
+                </div>
+                <div class="stat-card-icon danger">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+            </div>
+            <div class="stat-card-value">
+                ₹<span class="counter-animate" data-target="{{ pending_fees|default:0 }}">0</span>
+            </div>
+            <div class="stat-card-footer negative">
+                <i class="fas fa-exclamation-triangle me-1"></i>
+                <span>{{ pending_students|default:0 }} students pending</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row g-4 mb-4">
+    <!-- Student Enrollment Chart -->
+    <div class="col-lg-8">
+        <div class="widget-card animate-fade-in">
+            <div class="widget-card-header">
+                <h5 class="widget-card-title">Student Enrollment Trend</h5>
+                <div class="widget-card-actions">
+                    <select class="form-select form-select-sm" style="width: auto;">
+                        <option>This Year</option>
+                        <option>Last 2 Years</option>
+                        <option>Last 5 Years</option>
+                    </select>
+                </div>
+            </div>
+            <div class="widget-card-body">
+                <canvas id="enrollmentChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Fee Collection Chart -->
+    <div class="col-lg-4">
+        <div class="widget-card animate-fade-in">
+            <div class="widget-card-header">
+                <h5 class="widget-card-title">Fee Status</h5>
+            </div>
+            <div class="widget-card-body d-flex flex-column align-items-center justify-content-center">
+                <div style="width: 180px; height: 180px;">
+                    <canvas id="feeStatusChart"></canvas>
+                </div>
+                <div class="mt-4 w-100">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted">
+                            <i class="fas fa-circle text-success me-2" style="font-size: 10px;"></i>Collected
+                        </span>
+                        <span class="fw-bold">{{ fee_collected_pct|default:85 }}%</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">
+                            <i class="fas fa-circle text-danger me-2" style="font-size: 10px;"></i>Pending
+                        </span>
+                        <span class="fw-bold">{{ fee_pending_pct|default:15 }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Department & Performance -->
+<div class="row g-4 mb-4">
+    <!-- Department-wise Students -->
+    <div class="col-lg-6">
+        <div class="widget-card animate-fade-in">
+            <div class="widget-card-header">
+                <h5 class="widget-card-title">Students by Department</h5>
+                <a href="#" class="text-primary text-decoration-none small fw-bold">View Details</a>
+            </div>
+            <div class="widget-card-body">
+                <canvas id="departmentChart" height="140"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Average Performance -->
+    <div class="col-lg-6">
+        <div class="widget-card animate-fade-in">
+            <div class="widget-card-header">
+                <h5 class="widget-card-title">Average Performance by Semester</h5>
+            </div>
+            <div class="widget-card-body">
+                <canvas id="performanceChart" height="140"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Management Links -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="widget-card animate-fade-in">
+            <div class="widget-card-header">
+                <h5 class="widget-card-title">Quick Management</h5>
+            </div>
+            <div class="widget-card-body">
+                <div class="row g-3">
+                    <div class="col-6 col-md-3">
+                        <a href="/admin/students/student/add/" target="_blank" class="text-decoration-none">
+                            <div class="quick-action-card text-center p-3 rounded">
+                                <i class="fas fa-user-plus fs-3 text-primary mb-2"></i>
+                                <p class="mb-0 fw-semibold text-dark">Add Student</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a href="/admin/faculty/faculty/add/" target="_blank" class="text-decoration-none">
+                            <div class="quick-action-card text-center p-3 rounded">
+                                <i class="fas fa-user-tie fs-3 text-success mb-2"></i>
+                                <p class="mb-0 fw-semibold text-dark">Add Faculty</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a href="{% url 'notices' %}" class="text-decoration-none">
+                            <div class="quick-action-card text-center p-3 rounded">
+                                <i class="fas fa-bullhorn fs-3 text-warning mb-2"></i>
+                                <p class="mb-0 fw-semibold text-dark">Post Notice</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a href="/admin/" target="_blank" class="text-decoration-none">
+                            <div class="quick-action-card text-center p-3 rounded">
+                                <i class="fas fa-cogs fs-3 text-info mb-2"></i>
+                                <p class="mb-0 fw-semibold text-dark">Full Settings</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activities Table -->
+<div class="row g-4">
+    <div class="col-12">
+        <div class="table-container animate-fade-in">
+            <div class="table-header">
+                <h5 class="table-title">Recent Student Registrations</h5>
+                <button class="btn btn-sm btn-primary">
+                    <i class="fas fa-download me-1"></i> Export
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Roll No.</th>
+                            <th>Name</th>
+                            <th>Course</th>
+                            <th>Semester</th>
+                            <th>Admission Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>CS2024001</td>
+                            <td>John Smith</td>
+                            <td>B.Tech CS</td>
+                            <td>3rd Semester</td>
+                            <td>Aug 15, 2024</td>
+                            <td><span class="badge badge-success">Active</span></td>
+                        </tr>
+                        <tr>
+                            <td>EC2024002</td>
+                            <td>Sarah Johnson</td>
+                            <td>B.Tech EC</td>
+                            <td>3rd Semester</td>
+                            <td>Aug 16, 2024</td>
+                            <td><span class="badge badge-success">Active</span></td>
+                        </tr>
+                        <tr>
+                            <td>ME2024003</td>
+                            <td>Mike Williams</td>
+                            <td>B.Tech ME</td>
+                            <td>1st Semester</td>
+                            <td>Aug 18, 2024</td>
+                            <td><span class="badge badge-warning">Pending</span></td>
+                        </tr>
+                        <tr>
+                            <td>EE2024004</td>
+                            <td>Emily Brown</td>
+                            <td>B.Tech EE</td>
+                            <td>5th Semester</td>
+                            <td>Aug 20, 2024</td>
+                            <td><span class="badge badge-success">Active</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination">
+                <span class="text-muted">Showing 1-4 of 50 entries</span>
+                <div class="ms-auto d-flex gap-2">
+                    <span class="page-item"><i class="fas fa-chevron-left"></i></span>
+                    <span class="page-item active">1</span>
+                    <span class="page-item">2</span>
+                    <span class="page-item">3</span>
+                    <span class="page-item"><i class="fas fa-chevron-right"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Update clock
+    function updateClock() {
+        const now = new Date();
+        const options = { hour: '2-digit', minute: '2-digit', hour12: true };
+        const clockEl = document.getElementById('clock');
+        if (clockEl) {
+            clockEl.textContent = now.toLocaleTimeString('en-US', options);
+        }
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+    
+    // Initialize admin charts
+    initAdminCharts();
+});
+
+function initAdminCharts() {
+    // Enrollment Line Chart
+    const enrollmentCtx = document.getElementById('enrollmentChart');
+    if (enrollmentCtx) {
+        new Chart(enrollmentCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Students Enrolled',
+                    data: [120, 95, 80, 65, 45, 30, 25, 150, 200, 180, 160, 140],
+                    borderColor: 'rgba(67, 97, 238, 1)',
+                    backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: 'rgba(67, 97, 238, 1)',
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+    
+    // Fee Status Doughnut
+    const feeCtx = document.getElementById('feeStatusChart');
+    if (feeCtx) {
+        new Chart(feeCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Collected', 'Pending'],
+                datasets: [{
+                    data: [85, 15],
+                    backgroundColor: ['rgba(16, 185, 129, 0.9)', 'rgba(239, 68, 68, 0.9)'],
+                    borderWidth: 0,
+                    cutout: '70%'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+    
+    // Department Bar Chart
+    const deptCtx = document.getElementById('departmentChart');
+    if (deptCtx) {
+        new Chart(deptCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Computer Science', 'Electronics', 'Mechanical', 'Electrical', 'Civil'],
+                datasets: [{
+                    label: 'Students',
+                    data: [450, 320, 280, 200, 150],
+                    backgroundColor: [
+                        'rgba(67, 97, 238, 0.8)',
+                        'rgba(124, 58, 237, 0.8)',
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(245, 158, 11, 0.8)',
+                        'rgba(239, 68, 68, 0.8)'
+                    ],
+                    borderRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+    }
+    
+    // Performance Line Chart
+    const perfCtx = document.getElementById('performanceChart');
+    if (perfCtx) {
+        new Chart(perfCtx, {
+            type: 'line',
+            data: {
+                labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6'],
+                datasets: [{
+                    label: 'Average GPA',
+                    data: [7.2, 7.5, 7.8, 8.0, 8.2, 8.4],
+                    borderColor: 'rgba(124, 58, 237, 1)',
+                    backgroundColor: 'rgba(124, 58, 237, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: 'rgba(124, 58, 237, 1)',
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: false, min: 6, max: 10, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+}
+</script>
+
+<style>
+.quick-action-card {
+    background: var(--bg-light);
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+}
+.quick-action-card:hover {
+    background: var(--primary-light);
+    border-color: var(--primary-color);
+    transform: translateY(-4px);
+}
+</style>
+{% endblock %}

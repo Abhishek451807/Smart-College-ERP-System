@@ -1,0 +1,549 @@
+{% extends 'base_premium.html' %}
+{% block page_title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="welcome-banner">
+            <div class="welcome-content">
+                <h1 class="welcome-title">Welcome back, {{ user.get_full_name|default:user.username }}! 👋</h1>
+                <p class="welcome-subtitle">Here's what's happening with your academic journey today.</p>
+                
+                <div class="welcome-stats">
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-value">{{ att_pct }}%</div>
+                        <div class="welcome-stat-label">Attendance</div>
+                    </div>
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-value">{{ gpa }}</div>
+                        <div class="welcome-stat-label">Current GPA</div>
+                    </div>
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-value">{{ total_sub }}</div>
+                        <div class="welcome-stat-label">Subjects</div>
+                    </div>
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-value">{{ pending_fees|default:0|floatformat:0 }}</div>
+                        <div class="welcome-stat-label">Pending (₹)</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="welcome-actions d-none d-lg-block">
+                <button class="btn btn-light" onclick="exportToPDF('dashboard-content', 'student-report')">
+                    <i class="fas fa-download me-2"></i> Download Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <!-- Attendance Card -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card animate-fade-in delay-1">
+            <div class="stat-card-header">
+                <div>
+                    <h6 class="stat-card-title">Attendance</h6>
+                </div>
+                <div class="stat-card-icon primary">
+                    <i class="fas fa-user-check"></i>
+                </div>
+            </div>
+            <div class="stat-card-value">
+                <span class="counter-animate" data-target="{{ att_pct }}">0</span>%
+            </div>
+            <div class="stat-card-footer positive">
+                <i class="fas fa-arrow-up me-1"></i>
+                <span>2% from last month</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- GPA Card -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card animate-fade-in delay-2">
+            <div class="stat-card-header">
+                <div>
+                    <h6 class="stat-card-title">Current GPA</h6>
+                </div>
+                <div class="stat-card-icon success">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+            </div>
+            <div class="stat-card-value">
+                <span class="counter-animate" data-target="{{ gpa }}">0</span>
+            </div>
+            <div class="stat-card-footer positive">
+                <i class="fas fa-arrow-up me-1"></i>
+                <span>Top 15% in class</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pending Fees Card -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card animate-fade-in delay-3">
+            <div class="stat-card-header">
+                <div>
+                    <h6 class="stat-card-title">Pending Fees</h6>
+                </div>
+                <div class="stat-card-icon warning">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </div>
+            </div>
+            <div class="stat-card-value">
+                ₹<span class="counter-animate" data-target="{{ pending_fees|default:0 }}">0</span>
+            </div>
+            <div class="stat-card-footer negative">
+                <i class="fas fa-exclamation-circle me-1"></i>
+                <span>Due in 5 days</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Subjects Card -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card animate-fade-in delay-4">
+            <div class="stat-card-header">
+                <div>
+                    <h6 class="stat-card-title">Total Subjects</h6>
+                </div>
+                <div class="stat-card-icon info">
+                    <i class="fas fa-book"></i>
+                </div>
+            </div>
+            <div class="stat-card-value">
+                <span class="counter-animate" data-target="{{ total_sub }}">0</span>
+            </div>
+            <div class="stat-card-footer neutral">
+                <i class="fas fa-check-circle me-1 text-success"></i>
+                <span>All enrolled</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row g-4 mb-4">
+    <!-- Performance Analytics -->
+    <div class="col-lg-8">
+        <div class="widget-card animate-fade-in">
+            <div class="widget-card-header">
+                <h5 class="widget-card-title">Performance Analytics</h5>
+                <div class="widget-card-actions">
+                    <button class="btn btn-sm btn-secondary">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+            </div>
+            <div class="widget-card-body">
+                <canvas id="marksChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Fee Distribution -->
+    <div class="col-lg-4">
+        <div class="widget-card animate-fade-in">
+            <div class="widget-card-header">
+                <h5 class="widget-card-title">Fee Distribution</h5>
+            </div>
+            <div class="widget-card-body d-flex flex-column align-items-center justify-content-center">
+                <div style="width: 180px; height: 180px;">
+                    <canvas id="feesChart"></canvas>
+                </div>
+                <div class="mt-4 w-100">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted">
+                            <i class="fas fa-circle text-success me-2" style="font-size: 10px;"></i>Paid
+                        </span>
+                        <span class="fw-bold">{{ fees_paid_pct|default:75 }}%</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">
+                            <i class="fas fa-circle text-danger me-2" style="font-size: 10px;"></i>Pending
+                        </span>
+                        <span class="fw-bold">{{ fees_pending_pct|default:25 }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Activity & Timetable -->
+<div class="row g-4 mb-4">
+    <!-- Attendance Trend -->
+    <div class="col-lg-6">
+        <div class="widget-card animate-fade-in">
+            <div class="widget-card-header">
+                <h5 class="widget-card-title">Attendance Trend</h5>
+                <div class="widget-card-actions">
+                    <select class="form-select form-select-sm" style="width: auto;">
+                        <option>Last 6 Months</option>
+                        <option>Last 3 Months</option>
+                        <option>This Semester</option>
+                    </select>
+                </div>
+            </div>
+            <div class="widget-card-body">
+                <canvas id="attendanceChart" height="140"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Activity -->
+    <div class="col-lg-6">
+        <div class="widget-card animate-fade-in">
+            <div class="widget-card-header">
+                <h5 class="widget-card-title">Recent Activity</h5>
+                <a href="#" class="text-primary text-decoration-none small fw-bold">View All</a>
+            </div>
+            <div class="widget-card-body">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <p class="timeline-title fw-bold mb-1">Attendance Marked Present</p>
+                            <p class="timeline-meta">Theory of Computation • Today, 10:30 AM</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot warning"></div>
+                        <div class="timeline-content">
+                            <p class="timeline-title fw-bold mb-1">New Notice: Exam Schedule</p>
+                            <p class="timeline-meta">From Exam Dept • Yesterday, 04:15 PM</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot success"></div>
+                        <div class="timeline-content">
+                            <p class="timeline-title fw-bold mb-1">Result Published: Semester 3</p>
+                            <p class="timeline-meta">SGPA: {{ gpa }} • 3 Days ago</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot danger"></div>
+                        <div class="timeline-content">
+                            <p class="timeline-title fw-bold mb-1">Fee Reminder</p>
+                            <p class="timeline-meta">Sem 4 Tuitions: Due in 5 Days</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Today's Classes & Notices -->
+<div class="row g-4">
+    <!-- Today's Timetable -->
+    <div class="col-lg-6">
+        <div class="widget-card animate-fade-in">
+            <div class="widget-card-header">
+                <h5 class="widget-card-title">Today's Classes</h5>
+                <a href="{% url 'timetable' %}" class="text-primary text-decoration-none small fw-bold">Full Timetable</a>
+            </div>
+            <div class="widget-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <tbody>
+                            <tr>
+                                <td style="padding: 16px 20px;">
+                                    <div class="d-flex align-items-center">
+                                        <div class="time-slot me-3">
+                                            <span class="fw-bold d-block">09:00</span>
+                                            <span class="text-muted small">AM</span>
+                                        </div>
+                                        <div>
+                                            <span class="fw-bold d-block">Data Structures</span>
+                                            <span class="text-muted small"><i class="fas fa-map-marker-alt me-1"></i> Room 302</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="padding: 16px 20px;">
+                                    <span class="badge badge-success">Present</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 16px 20px;">
+                                    <div class="d-flex align-items-center">
+                                        <div class="time-slot me-3">
+                                            <span class="fw-bold d-block">11:00</span>
+                                            <span class="text-muted small">AM</span>
+                                        </div>
+                                        <div>
+                                            <span class="fw-bold d-block">Database Management</span>
+                                            <span class="text-muted small"><i class="fas fa-map-marker-alt me-1"></i> Lab 201</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="padding: 16px 20px;">
+                                    <span class="badge badge-primary">Ongoing</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 16px 20px;">
+                                    <div class="d-flex align-items-center">
+                                        <div class="time-slot me-3">
+                                            <span class="fw-bold d-block">02:00</span>
+                                            <span class="text-muted small">PM</span>
+                                        </div>
+                                        <div>
+                                            <span class="fw-bold d-block">Operating Systems</span>
+                                            <span class="text-muted small"><i class="fas fa-map-marker-alt me-1"></i> Room 405</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="padding: 16px 20px;">
+                                    <span class="badge badge-info">Upcoming</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Latest Notices -->
+    <div class="col-lg-6">
+        <div class="widget-card animate-fade-in">
+            <div class="widget-card-header">
+                <h5 class="widget-card-title">Latest Notices</h5>
+                <a href="{% url 'notices' %}" class="text-primary text-decoration-none small fw-bold">View All</a>
+            </div>
+            <div class="widget-card-body p-0">
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item border-0 px-4 py-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="fw-bold mb-1">Mid Semester Examination Schedule</h6>
+                                <p class="text-muted small mb-0">The mid-semester exams will commence from next week...</p>
+                            </div>
+                            <span class="badge bg-danger">New</span>
+                        </div>
+                        <small class="text-muted">2 hours ago</small>
+                    </div>
+                    <div class="list-group-item border-0 px-4 py-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="fw-bold mb-1">Fee Payment Deadline Extension</h6>
+                                <p class="text-muted small mb-0">The last date for fee payment has been extended...</p>
+                            </div>
+                            <span class="badge bg-warning text-dark">Important</span>
+                        </div>
+                        <small class="text-muted">Yesterday</small>
+                    </div>
+                    <div class="list-group-item border-0 px-4 py-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="fw-bold mb-1">Guest Lecture on AI & ML</h6>
+                                <p class="text-muted small mb-0">Industry expert will conduct a special session...</p>
+                            </div>
+                            <small class="text-muted">3 days ago</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="widget-card">
+            <div class="widget-card-header">
+                <h5 class="widget-card-title">Quick Actions</h5>
+            </div>
+            <div class="widget-card-body">
+                <div class="row g-3">
+                    <div class="col-6 col-md-3">
+                        <a href="{% url 'marks' %}" class="text-decoration-none">
+                            <div class="quick-action-card text-center p-3 rounded">
+                                <i class="fas fa-chart-bar fs-3 text-primary mb-2"></i>
+                                <p class="mb-0 fw-semibold text-dark">View Marks</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a href="{% url 'fees' %}" class="text-decoration-none">
+                            <div class="quick-action-card text-center p-3 rounded">
+                                <i class="fas fa-file-invoice-dollar fs-3 text-success mb-2"></i>
+                                <p class="mb-0 fw-semibold text-dark">Pay Fees</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a href="{% url 'profile' %}" class="text-decoration-none">
+                            <div class="quick-action-card text-center p-3 rounded">
+                                <i class="fas fa-user-edit fs-3 text-info mb-2"></i>
+                                <p class="mb-0 fw-semibold text-dark">Update Profile</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a href="{% url 'settings' %}" class="text-decoration-none">
+                            <div class="quick-action-card text-center p-3 rounded">
+                                <i class="fas fa-cog fs-3 text-warning mb-2"></i>
+                                <p class="mb-0 fw-semibold text-dark">Settings</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart Data from Django Context -->
+{{ attendance_json|json_script:"att-data" }}
+{{ marks_json|json_script:"marks-data" }}
+{{ fees_json|json_script:"fees-data" }}
+
+<style>
+.quick-action-card {
+    background: var(--bg-light);
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+}
+.quick-action-card:hover {
+    background: var(--primary-light);
+    border-color: var(--primary-color);
+    transform: translateY(-4px);
+}
+.time-slot {
+    min-width: 50px;
+    text-align: center;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Update clock
+    function updateClock() {
+        const now = new Date();
+        const options = { hour: '2-digit', minute: '2-digit', hour12: true };
+        const clockEl = document.getElementById('clock');
+        if (clockEl) {
+            clockEl.textContent = now.toLocaleTimeString('en-US', options);
+        }
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+    
+    // Initialize charts
+    initDashboardCharts();
+});
+
+function initDashboardCharts() {
+    // Marks Bar Chart
+    const marksCtx = document.getElementById('marksChart');
+    if (marksCtx) {
+        const marksData = getChartData('marks-data');
+        new Chart(marksCtx, {
+            type: 'bar',
+            data: {
+                labels: marksData.labels || ['Math', 'Physics', 'Chemistry', 'CS', 'English'],
+                datasets: [{
+                    label: 'Marks',
+                    data: marksData.data || [88, 75, 82, 95, 80],
+                    backgroundColor: [
+                        'rgba(67, 97, 238, 0.8)',
+                        'rgba(124, 58, 237, 0.8)',
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(245, 158, 11, 0.8)',
+                        'rgba(239, 68, 68, 0.8)'
+                    ],
+                    borderRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, max: 100, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+    
+    // Fees Doughnut Chart
+    const feesCtx = document.getElementById('feesChart');
+    if (feesCtx) {
+        const feesData = getChartData('fees-data');
+        new Chart(feesCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Paid', 'Pending'],
+                datasets: [{
+                    data: [feesData.paid || 45000, feesData.pending || 15000],
+                    backgroundColor: ['rgba(16, 185, 129, 0.9)', 'rgba(239, 68, 68, 0.9)'],
+                    borderWidth: 0,
+                    cutout: '70%'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+    
+    // Attendance Line Chart
+    const attCtx = document.getElementById('attendanceChart');
+    if (attCtx) {
+        const attData = getChartData('att-data');
+        new Chart(attCtx, {
+            type: 'line',
+            data: {
+                labels: attData.labels || ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Attendance %',
+                    data: attData.data || [80, 85, 82, 90, 88, 92],
+                    borderColor: 'rgba(67, 97, 238, 1)',
+                    backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: 'rgba(67, 97, 238, 1)',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: false, min: 60, max: 100, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+}
+
+function getChartData(scriptId) {
+    const script = document.getElementById(scriptId);
+    if (script) {
+        try {
+            return JSON.parse(script.textContent);
+        } catch (e) {
+            console.error('Error parsing chart data:', e);
+        }
+    }
+    return { labels: [], data: [], paid: 0, pending: 0 };
+}
+</script>
+{% endblock %}

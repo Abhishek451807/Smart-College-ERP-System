@@ -1,0 +1,301 @@
+{% extends 'base_premium.html' %}
+{% block page_title %}Account Settings{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Settings Sidebar Tabs -->
+    <div class="col-lg-3">
+        <div class="widget-card animate-fade-in position-sticky" style="top: 100px;">
+            <div class="widget-card-body p-0">
+                <div class="nav flex-column nav-pills p-3" id="settings-tabs" role="tablist" aria-orientation="vertical">
+                    <button class="nav-link active rounded-pill text-start py-3 fw-bold mb-2 d-flex align-items-center" id="general-tab" data-bs-toggle="pill" data-bs-target="#general" type="button" role="tab" style="transition: all 0.2s;">
+                        <span class="bg-white rounded-circle p-1 me-3 shadow-sm d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;"><i class="fas fa-user text-primary"></i></span> General Profile
+                    </button>
+                    <button class="nav-link rounded-pill text-start py-3 fw-bold mb-2 d-flex align-items-center text-dark" id="notifications-tab" data-bs-toggle="pill" data-bs-target="#notifications" type="button" role="tab" style="transition: all 0.2s;">
+                        <span class="bg-light rounded-circle p-1 me-3 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;"><i class="fas fa-bell text-muted"></i></span> Notifications
+                    </button>
+                    <button class="nav-link rounded-pill text-start py-3 fw-bold mb-2 d-flex align-items-center text-dark" id="privacy-tab" data-bs-toggle="pill" data-bs-target="#privacy" type="button" role="tab" style="transition: all 0.2s;">
+                        <span class="bg-light rounded-circle p-1 me-3 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;"><i class="fas fa-shield-alt text-muted"></i></span> Privacy & Security
+                    </button>
+                    <button class="nav-link rounded-pill text-start py-3 fw-bold d-flex align-items-center text-dark" id="appearance-tab" data-bs-toggle="pill" data-bs-target="#appearance" type="button" role="tab" style="transition: all 0.2s;">
+                        <span class="bg-light rounded-circle p-1 me-3 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;"><i class="fas fa-palette text-muted"></i></span> Appearance
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Content -->
+    <div class="col-lg-9 mb-5">
+        <form>
+            <div class="tab-content" id="settings-tabContent">
+                
+                <!-- General Tab -->
+                <div class="tab-pane fade show active" id="general" role="tabpanel">
+                    <div class="widget-card animate-fade-in delay-1 border-0 shadow-sm mb-4">
+                        <div class="widget-card-header bg-transparent border-bottom p-4">
+                            <h5 class="widget-card-title fw-bold text-dark mb-0">General Profile</h5>
+                            <p class="text-muted small mb-0 mt-1">Update your basic profile information and preferences.</p>
+                        </div>
+                        <div class="widget-card-body p-4">
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label class="form-label text-dark fw-bold small">Preferred Name</label>
+                                    <input type="text" class="form-control bg-light" value="{{ user.get_full_name|default:user.username }}">
+                                    <div class="form-text">This will be shown on the dashboard and timetable.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-dark fw-bold small">Timezone</label>
+                                    <select class="form-select bg-light">
+                                        <option selected>Asia/Kolkata (IST)</option>
+                                        <option>America/New_York (EST)</option>
+                                        <option>Europe/London (GMT)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-dark fw-bold small">Language</label>
+                                    <select class="form-select bg-light">
+                                        <option selected>English (US)</option>
+                                        <option>Hindi</option>
+                                        <option>Spanish</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications Tab -->
+                <div class="tab-pane fade" id="notifications" role="tabpanel">
+                    <div class="widget-card animate-fade-in delay-1 border-0 shadow-sm mb-4">
+                        <div class="widget-card-header bg-transparent border-bottom p-4">
+                            <h5 class="widget-card-title fw-bold text-dark mb-0">Notification Preferences</h5>
+                            <p class="text-muted small mb-0 mt-1">Choose what you get notified about and how.</p>
+                        </div>
+                        <div class="widget-card-body p-0">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item p-4 border-bottom d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="fw-bold mb-1 text-dark">Email Notifications</h6>
+                                        <small class="text-muted">Receive updates, announcements and exam schedules via email.</small>
+                                    </div>
+                                    <div class="form-check form-switch ps-0">
+                                        <input class="form-check-input ms-0 shadow-none toggle-ios" type="checkbox" role="switch" checked style="width: 45px; height: 24px; cursor: pointer;">
+                                    </div>
+                                </div>
+                                <div class="list-group-item p-4 border-bottom d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="fw-bold mb-1 text-dark">SMS Alerts</h6>
+                                        <small class="text-muted">Receive urgent alerts and OTPs via SMS.</small>
+                                    </div>
+                                    <div class="form-check form-switch ps-0">
+                                        <input class="form-check-input ms-0 shadow-none toggle-ios" type="checkbox" role="switch" checked style="width: 45px; height: 24px; cursor: pointer;">
+                                    </div>
+                                </div>
+                                <div class="list-group-item p-4 border-bottom d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="fw-bold mb-1 text-dark">Attendance Warnings</h6>
+                                        <small class="text-muted">Get alerted when your attendance falls below 75%.</small>
+                                    </div>
+                                    <div class="form-check form-switch ps-0">
+                                        <input class="form-check-input ms-0 shadow-none toggle-ios" type="checkbox" role="switch" checked style="width: 45px; height: 24px; cursor: pointer;">
+                                    </div>
+                                </div>
+                                <div class="list-group-item p-4 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="fw-bold mb-1 text-dark">Fee Reminders</h6>
+                                        <small class="text-muted">Get notified 7 days before fee due dates.</small>
+                                    </div>
+                                    <div class="form-check form-switch ps-0">
+                                        <input class="form-check-input ms-0 shadow-none toggle-ios" type="checkbox" role="switch" checked style="width: 45px; height: 24px; cursor: pointer;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Privacy & Security Tab -->
+                <div class="tab-pane fade" id="privacy" role="tabpanel">
+                    <div class="widget-card animate-fade-in delay-1 border-0 shadow-sm mb-4">
+                        <div class="widget-card-header bg-transparent border-bottom p-4">
+                            <h5 class="widget-card-title fw-bold text-dark mb-0">Privacy & Security</h5>
+                            <p class="text-muted small mb-0 mt-1">Manage your password and data privacy settings.</p>
+                        </div>
+                        <div class="widget-card-body p-4">
+                            <h6 class="text-uppercase text-muted fw-bold mb-3 small">Change Password</h6>
+                            <div class="row g-3 mb-4">
+                                <div class="col-12">
+                                    <label class="form-label text-dark fw-bold small">Current Password</label>
+                                    <input type="password" class="form-control bg-light" placeholder="Enter current password">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-dark fw-bold small">New Password</label>
+                                    <input type="password" class="form-control bg-light" placeholder="New password">
+                                    <div class="progress mt-2 rounded-pill" style="height: 4px;">
+                                        <div class="progress-bar bg-success" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-dark fw-bold small">Confirm Password</label>
+                                    <input type="password" class="form-control bg-light" placeholder="Confirm new password">
+                                </div>
+                                <div class="col-12 mt-3">
+                                    <button type="button" class="btn btn-outline-primary rounded-pill px-4 shadow-sm fw-bold">Update Password</button>
+                                </div>
+                            </div>
+
+                            <hr class="border-light my-4">
+
+                            <h6 class="text-uppercase text-muted fw-bold mb-3 small">Privacy</h6>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h6 class="fw-bold mb-1 text-dark">Profile Visibility</h6>
+                                    <small class="text-muted">Make profile visible to other students in the directory.</small>
+                                </div>
+                                <div class="form-check form-switch ps-0">
+                                    <input class="form-check-input ms-0 shadow-none toggle-ios" type="checkbox" role="switch" style="width: 45px; height: 24px; cursor: pointer;">
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="fw-bold mb-1 text-danger">Deactivate Account</h6>
+                                    <small class="text-muted">Contact the admin to permanently suspend your ERP login.</small>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-bold">Request</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appearance Tab -->
+                <div class="tab-pane fade" id="appearance" role="tabpanel">
+                    <div class="widget-card animate-fade-in delay-1 border-0 shadow-sm mb-4">
+                        <div class="widget-card-header bg-transparent border-bottom p-4">
+                            <h5 class="widget-card-title fw-bold text-dark mb-0">Appearance Settings</h5>
+                            <p class="text-muted small mb-0 mt-1">Customize the look and feel of your ERP dashboard.</p>
+                        </div>
+                        <div class="widget-card-body p-4">
+                            <h6 class="text-uppercase text-muted fw-bold mb-3 small">Theme Preference</h6>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="w-100 cursor-pointer">
+                                        <input type="radio" name="theme_selection" class="d-none theme-radio" value="light" checked>
+                                        <div class="card border-2 theme-card rounded-4 p-3 d-flex flex-column align-items-center text-center">
+                                            <div class="bg-light w-100 rounded-3 mb-3 border" style="height: 80px; position:relative;">
+                                                <div class="w-100 bg-white border-bottom position-absolute top-0" style="height: 20px;"></div>
+                                                <div class="bg-white border position-absolute" style="left: 10px; bottom: 10px; width: 30px; height: 40px; border-radius: 4px;"></div>
+                                            </div>
+                                            <span class="fw-bold">Light Mode</span>
+                                        </div>
+                                    </label>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="w-100 cursor-pointer">
+                                        <input type="radio" name="theme_selection" class="d-none theme-radio" value="dark">
+                                        <div class="card border-2 border-light theme-card rounded-4 p-3 d-flex flex-column align-items-center text-center text-dark bg-opacity-10 bg-dark">
+                                            <div class="w-100 rounded-3 mb-3 border border-secondary" style="height: 80px; position:relative; background: #0f172a;">
+                                                <div class="w-100 border-bottom border-secondary position-absolute top-0" style="height: 20px; background: #1e293b;"></div>
+                                                <div class="border border-secondary position-absolute" style="left: 10px; bottom: 10px; width: 30px; height: 40px; border-radius: 4px; background: #1e293b;"></div>
+                                            </div>
+                                            <span class="fw-bold">Dark Mode</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky Save Button -->
+            <div class="position-fixed bottom-0 start-0 w-100 bg-white border-top shadow-lg p-3 d-flex justify-content-end" style="z-index: 1020; margin-left: 280px; width: calc(100% - 280px);">
+                <button type="button" class="btn btn-light px-4 rounded-pill fw-bold me-2">Cancel</button>
+                <button type="submit" class="btn btn-primary px-5 rounded-pill shadow hover-scale fw-bold"><i class="fas fa-save me-2"></i> Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+/* iOS Style Toggle Switch customization */
+.form-check-input.toggle-ios:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+.theme-card {
+    transition: all 0.2s;
+}
+input.theme-radio:checked + .theme-card {
+    border-color: var(--primary-color) !important;
+    background-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+}
+
+@media (max-width: 991px) {
+    .position-fixed.bottom-0 {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Sync nav pill styles on click
+    const tabs = document.querySelectorAll('.nav-pills .nav-link');
+    tabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            // Reset all to default
+            tabs.forEach(t => {
+                t.classList.remove('active', 'text-white', 'bg-primary');
+                t.classList.add('text-dark');
+                
+                const iconContainer = t.querySelector('span');
+                if (iconContainer) {
+                    iconContainer.classList.remove('bg-white');
+                    iconContainer.classList.add('bg-light');
+                    
+                    const icon = iconContainer.querySelector('i');
+                    if(icon) {
+                        icon.classList.remove('text-primary');
+                        icon.classList.add('text-muted');
+                    }
+                }
+            });
+            
+            // Set active styles
+            this.classList.add('active', 'text-dark');
+            this.classList.remove('text-dark');
+            
+            const activeIconContainer = this.querySelector('span');
+            if(activeIconContainer) {
+                activeIconContainer.classList.remove('bg-light');
+                activeIconContainer.classList.add('bg-white');
+                
+                const activeIcon = activeIconContainer.querySelector('i');
+                if(activeIcon) {
+                    activeIcon.classList.remove('text-muted');
+                    activeIcon.classList.add('text-primary');
+                }
+            }
+        });
+    });
+    
+    // Theme selection logic
+    const themeRadios = document.querySelectorAll('.theme-radio');
+    themeRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if(this.value === 'dark') {
+                document.querySelector('.theme-toggle').click(); // trigger global dark mode
+            } else {
+                if(document.documentElement.getAttribute('data-theme') === 'dark') {
+                    document.querySelector('.theme-toggle').click(); // trigger global light mode
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

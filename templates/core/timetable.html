@@ -1,0 +1,198 @@
+{% extends 'base_premium.html' %}
+{% block page_title %}Class Timetable{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h5 class="fw-bold mb-1 text-dark">Weekly Schedule</h5>
+            <p class="text-muted mb-0">Semester {{ semester }} • Computer Science</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary bg-white shadow-sm" onclick="window.print()"><i class="fas fa-print me-2"></i>Print</button>
+            <button class="btn btn-primary shadow-sm hover-scale" onclick="exportToPDF('timetable-content', 'timetable-{{ request.user.username }}')"><i class="fas fa-download me-2"></i>Download PDF</button>
+        </div>
+    </div>
+</div>
+
+<div class="widget-card animate-fade-in" id="timetable-content">
+    <div class="widget-card-body p-0 border-0">
+        <!-- Desktop Grid Timetable -->
+        <div class="table-responsive d-none d-lg-block">
+            <table class="table table-bordered align-middle text-center mb-0" style="table-layout: fixed; min-width: 1000px;">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="py-3 text-muted" style="width: 100px;">Time</th>
+                        <th class="py-3">Monday</th>
+                        <th class="py-3 bg-primary bg-opacity-10 text-primary border-primary border-opacity-25 border-bottom-0">Tuesday <span class="badge bg-primary ms-1">Today</span></th>
+                        <th class="py-3">Wednesday</th>
+                        <th class="py-3">Thursday</th>
+                        <th class="py-3">Friday</th>
+                        <th class="py-3">Saturday</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Row 1: 09:00 AM -->
+                    <tr>
+                        <td class="fw-bold text-muted bg-light border-end">09:00 AM<br><small>10:00 AM</small></td>
+                        
+                        <td class="p-2">
+                            <div class="bg-primary bg-opacity-10 border border-primary border-opacity-25 rounded p-2 h-100 hover-scale cursor-pointer">
+                                <div class="fw-bold text-primary mb-1">Data Structures</div>
+                                <div class="small text-muted"><i class="fas fa-user-tie me-1 opacity-75"></i>Prof. Smith</div>
+                                <div class="small fw-medium mt-1"><i class="fas fa-map-marker-alt text-danger me-1"></i>Room 302</div>
+                            </div>
+                        </td>
+                        
+                        <td class="p-2 bg-primary bg-opacity-10 border-start border-end border-primary border-opacity-25">
+                            <div class="bg-warning bg-opacity-10 border border-warning border-opacity-50 rounded p-2 h-100 shadow-sm hover-scale cursor-pointer">
+                                <div class="fw-bold text-warning text-dark mb-1">Database Mgmt</div>
+                                <div class="small text-muted"><i class="fas fa-user-tie me-1 opacity-75"></i>Dr. Johnson</div>
+                                <div class="small fw-medium mt-1"><i class="fas fa-map-marker-alt text-danger me-1"></i>Lab 2</div>
+                            </div>
+                        </td>
+                        
+                        <td class="p-2 text-muted bg-light bg-opacity-50">Free Period</td>
+                        
+                        <td class="p-2">
+                            <div class="bg-danger bg-opacity-10 border border-danger border-opacity-25 rounded p-2 h-100 hover-scale cursor-pointer">
+                                <div class="fw-bold text-danger mb-1">Computer Networks</div>
+                                <div class="small text-muted"><i class="fas fa-user-tie me-1 opacity-75"></i>Prof. Davis</div>
+                                <div class="small fw-medium mt-1"><i class="fas fa-map-marker-alt text-danger me-1"></i>Room 405</div>
+                            </div>
+                        </td>
+                        
+                        <td class="p-2 text-muted bg-light bg-opacity-50">Free Period</td>
+                        <td class="p-2 text-muted bg-light bg-opacity-50">Free Period</td>
+                    </tr>
+                    
+                    <!-- Row 2: 10:00 AM -->
+                    <tr>
+                        <td class="fw-bold text-muted bg-light border-end">10:00 AM<br><small>11:00 AM</small></td>
+                        
+                        <td class="p-2">
+                            <div class="bg-success bg-opacity-10 border border-success border-opacity-25 rounded p-2 h-100 hover-scale cursor-pointer">
+                                <div class="fw-bold text-success mb-1">Operating Systems</div>
+                                <div class="small text-muted"><i class="fas fa-user-tie me-1 opacity-75"></i>Dr. Wilson</div>
+                                <div class="small fw-medium mt-1"><i class="fas fa-map-marker-alt text-danger me-1"></i>Room 301</div>
+                            </div>
+                        </td>
+                        
+                        <td class="p-2 bg-primary bg-opacity-10 border-start border-end border-primary border-opacity-25">
+                            <div class="bg-info bg-opacity-10 border border-info border-opacity-25 rounded p-2 h-100 shadow-sm hover-scale cursor-pointer">
+                                <div class="fw-bold text-info mb-1">Software Engg</div>
+                                <div class="small text-muted"><i class="fas fa-user-tie me-1 opacity-75"></i>Prof. Taylor</div>
+                                <div class="small fw-medium mt-1"><i class="fas fa-map-marker-alt text-danger me-1"></i>Room 304</div>
+                            </div>
+                        </td>
+                        
+                        <td class="p-2">
+                            <div class="bg-primary bg-opacity-10 border border-primary border-opacity-25 rounded p-2 h-100 hover-scale cursor-pointer">
+                                <div class="fw-bold text-primary mb-1">Data Structures</div>
+                                <div class="small text-muted"><i class="fas fa-user-tie me-1 opacity-75"></i>Prof. Smith</div>
+                                <div class="small fw-medium mt-1"><i class="fas fa-map-marker-alt text-danger me-1"></i>Room 302</div>
+                            </div>
+                        </td>
+                        
+                        <td class="p-2 text-muted bg-light bg-opacity-50">Free Period</td>
+                        
+                        <td class="p-2">
+                            <div class="bg-warning bg-opacity-10 border border-warning border-opacity-50 rounded p-2 h-100 hover-scale cursor-pointer">
+                                <div class="fw-bold text-warning text-dark mb-1">Database Mgmt</div>
+                                <div class="small text-muted"><i class="fas fa-user-tie me-1 opacity-75"></i>Dr. Johnson</div>
+                                <div class="small fw-medium mt-1"><i class="fas fa-map-marker-alt text-danger me-1"></i>Lab 2</div>
+                            </div>
+                        </td>
+                        <td class="p-2 text-muted bg-light bg-opacity-50">Free Period</td>
+                    </tr>
+
+                    <!-- Break Row -->
+                    <tr>
+                        <td class="fw-bold text-muted bg-light border-end">11:00 AM<br><small>11:30 AM</small></td>
+                        <td colspan="6" class="p-2 bg-light text-muted fw-bold text-uppercase tracking-wide" style="letter-spacing: 2px;"><i class="fas fa-coffee me-2"></i> Short Break</td>
+                    </tr>
+
+                    <!-- Row 3: 11:30 AM -->
+                    <tr>
+                        <td class="fw-bold text-muted bg-light border-end">11:30 AM<br><small>12:30 PM</small></td>
+                        <td class="p-2 text-muted bg-light bg-opacity-50">Free Period</td>
+                        <td class="p-2 bg-primary bg-opacity-10 border-start border-end border-primary border-opacity-25">
+                            <div class="bg-danger bg-opacity-10 border border-danger border-opacity-25 rounded p-2 h-100 shadow-sm hover-scale cursor-pointer">
+                                <div class="fw-bold text-danger mb-1">Computer Networks</div>
+                                <div class="small text-muted"><i class="fas fa-user-tie me-1 opacity-75"></i>Prof. Davis</div>
+                                <div class="small fw-medium mt-1"><i class="fas fa-map-marker-alt text-danger me-1"></i>Room 405</div>
+                            </div>
+                        </td>
+                        <td class="p-2" colspan="2">
+                            <div class="bg-indigo border border-indigo rounded p-3 h-100 text-white d-flex flex-column align-items-center justify-content-center shadow-sm" style="background: linear-gradient(135deg, #4361ee, #7c3aed);">
+                                <div class="fw-bold mb-1 fs-5">Project Lab</div>
+                                <div><i class="fas fa-map-marker-alt me-1 opacity-75"></i>Main Computer Lab</div>
+                            </div>
+                        </td>
+                        <td class="p-2 text-muted bg-light bg-opacity-50">Free Period</td>
+                        <td class="p-2 text-muted bg-light bg-opacity-50">Free Period</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile Stacked View -->
+        <div class="d-lg-none p-3">
+            <!-- Nav tabs -->
+            <ul class="nav nav-pills w-100 d-flex flex-nowrap overflow-auto mb-4 pb-2" style="white-space: nowrap;" id="timetableTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link px-4 py-2 rounded-pill fw-bold" id="monday-tab" data-bs-toggle="tab" data-bs-target="#monday" type="button" role="tab">Mon</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link px-4 py-2 rounded-pill fw-bold active" id="tuesday-tab" data-bs-toggle="tab" data-bs-target="#tuesday" type="button" role="tab">Tue <span class="badge bg-danger ms-1">Today</span></button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link px-4 py-2 rounded-pill fw-bold" id="wednesday-tab" data-bs-toggle="tab" data-bs-target="#wednesday" type="button" role="tab">Wed</button>
+                </li>
+                <!-- Add other days -->
+            </ul>
+
+            <!-- Tab panes -->
+            <div class="tab-content" id="myTabContent">
+                <div class="tab-pane fade show active" id="tuesday" role="tabpanel">
+                    <div class="timeline mt-2">
+                        <div class="timeline-item pb-4 position-relative">
+                            <div class="timeline-dot warning position-absolute" style="left: -24.5px; top: 0;"></div>
+                            <div class="ps-3 border-start border-2 border-light ms-n3 border-bottom-0 pb-2">
+                                <span class="text-muted small fw-bold d-block mb-1">09:00 AM - 10:00 AM</span>
+                                <div class="bg-warning bg-opacity-10 border border-warning border-opacity-50 rounded p-3 text-dark">
+                                    <h6 class="fw-bold mb-1">Database Mgmt</h6>
+                                    <div class="small mb-1"><i class="fas fa-user-tie me-1 opacity-75"></i>Dr. Johnson</div>
+                                    <div class="small fw-medium"><i class="fas fa-map-marker-alt text-danger me-1"></i>Lab 2</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="timeline-item pb-4 position-relative">
+                            <div class="timeline-dot info position-absolute" style="left: -24.5px; top: 0;"></div>
+                            <div class="ps-3 border-start border-2 border-light ms-n3 border-bottom-0 pb-2">
+                                <span class="text-muted small fw-bold d-block mb-1">10:00 AM - 11:00 AM</span>
+                                <div class="bg-info bg-opacity-10 border border-info border-opacity-25 rounded p-3 text-info">
+                                    <h6 class="fw-bold mb-1">Software Engg</h6>
+                                    <div class="small text-dark mb-1"><i class="fas fa-user-tie me-1 opacity-75"></i>Prof. Taylor</div>
+                                    <div class="small text-dark fw-medium"><i class="fas fa-map-marker-alt text-danger me-1"></i>Room 304</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="timeline-item pb-4 position-relative">
+                            <div class="timeline-dot danger position-absolute" style="left: -24.5px; top: 0;"></div>
+                            <div class="ps-3 border-start border-2 border-light ms-n3 border-bottom-0 pb-2">
+                                <span class="text-muted small fw-bold d-block mb-1">11:30 AM - 12:30 PM</span>
+                                <div class="bg-danger bg-opacity-10 border border-danger border-opacity-25 rounded p-3 text-danger">
+                                    <h6 class="fw-bold mb-1">Computer Networks</h6>
+                                    <div class="small text-dark mb-1"><i class="fas fa-user-tie me-1 opacity-75"></i>Prof. Davis</div>
+                                    <div class="small text-dark fw-medium"><i class="fas fa-map-marker-alt text-danger me-1"></i>Room 405</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

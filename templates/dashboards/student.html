@@ -1,0 +1,283 @@
+{% extends 'base.html' %}
+{% block page_title %}Student Overview{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 text-white" style="border-radius: 20px; background: linear-gradient(135deg, #4361ee 0%, #3f37c9 100%);">
+            <div class="card-body p-4 p-md-5 d-flex justify-content-between align-items-center overflow-hidden position-relative">
+                <div class="position-relative z-1">
+                    <h3 class="fw-bold mb-2">Welcome back, {{ user.get_full_name|default:user.username }}! 👋</h3>
+                    <p class="mb-0 text-white-50">Here is your academic summary for the current semester.</p>
+                </div>
+                <div class="d-none d-md-block text-end position-relative z-1">
+                    <p class="mb-1 text-white-50" id="currentDate"></p>
+                    <a href="#" class="btn btn-light rounded-pill px-4 fw-bold text-primary mt-2 shadow-sm"><i class="fas fa-download me-2"></i> Download Report</a>
+                </div>
+                <!-- Decorative circle -->
+                <div style="position: absolute; right: -5%; top: -50%; width: 300px; height: 300px; background: rgba(255,255,255,0.05); border-radius: 50%; z-index: 0; pointer-events: none;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <!-- Attendance -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card">
+            <div class="decor-ring"></div>
+            <div class="d-flex justify-content-between align-items-start mb-3 position-relative z-1">
+                <div>
+                    <h6 class="text-muted fw-bold mb-1">Attendance</h6>
+                    <h2 class="fw-bold mb-0 text-dark"><span class="counter-animate" data-target="{{ att_pct }}">0</span>%</h2>
+                </div>
+                <div class="stat-icon gradient-primary shadow-sm"><i class="fas fa-user-check"></i></div>
+            </div>
+            <p class="mb-0 text-success small fw-bold"><i class="fas fa-arrow-up me-1"></i> 2% from last month</p>
+        </div>
+    </div>
+    
+    <!-- Total Subjects -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card">
+            <div class="decor-ring"></div>
+            <div class="d-flex justify-content-between align-items-start mb-3 position-relative z-1">
+                <div>
+                    <h6 class="text-muted fw-bold mb-1">Total Subjects</h6>
+                    <h2 class="fw-bold mb-0 text-dark"><span class="counter-animate" data-target="{{ total_sub }}">0</span></h2>
+                </div>
+                <div class="stat-icon gradient-success shadow-sm"><i class="fas fa-book"></i></div>
+            </div>
+            <p class="mb-0 text-success small fw-bold">All enrolled</p>
+        </div>
+    </div>
+
+    <!-- Pending Fees -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card">
+            <div class="decor-ring"></div>
+            <div class="d-flex justify-content-between align-items-start mb-3 position-relative z-1">
+                <div>
+                    <h6 class="text-muted fw-bold mb-1">Pending Fees</h6>
+                    <h2 class="fw-bold mb-0 text-dark">₹<span class="counter-animate" data-target="{{ pending_fees }}">0</span></h2>
+                </div>
+                <div class="stat-icon gradient-danger shadow-sm"><i class="fas fa-rupee-sign"></i></div>
+            </div>
+            <p class="mb-0 text-danger small fw-bold"><i class="fas fa-exclamation-circle me-1"></i> Due in 5 days</p>
+        </div>
+    </div>
+
+    <!-- GPA -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card">
+            <div class="decor-ring"></div>
+            <div class="d-flex justify-content-between align-items-start mb-3 position-relative z-1">
+                <div>
+                    <h6 class="text-muted fw-bold mb-1">Current GPA</h6>
+                    <h2 class="fw-bold mb-0 text-dark"><span class="counter-animate" data-target="{{ gpa }}">0</span></h2>
+                </div>
+                <div class="stat-icon gradient-warning shadow-sm text-dark"><i class="fas fa-graduation-cap"></i></div>
+            </div>
+            <p class="mb-0 text-success small fw-bold"><i class="fas fa-arrow-up me-1"></i> Top 15% in class</p>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row g-4 mb-4">
+    <!-- Marks Chart -->
+    <div class="col-lg-8">
+        <div class="widget-card d-flex flex-column">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Performance Analytics</h5>
+                <button class="btn btn-sm btn-light border"><i class="fas fa-ellipsis-h text-muted"></i></button>
+            </div>
+            <div class="card-body flex-grow-1">
+                <canvas id="marksChart" height="90"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Fees Doughnut -->
+    <div class="col-lg-4">
+        <div class="widget-card d-flex flex-column">
+            <div class="card-header border-0 pb-0">
+                <h5 class="mb-0">Fee Distribution</h5>
+            </div>
+            <div class="card-body d-flex flex-column align-items-center justify-content-center flex-grow-1">
+                <div style="width: 200px; height: 200px;">
+                    <canvas id="feesChart"></canvas>
+                </div>
+                <div class="mt-4 w-100 px-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted"><i class="fas fa-circle text-success me-2" style="font-size: 10px;"></i>Paid</span>
+                        <span class="fw-bold">75%</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted"><i class="fas fa-circle text-danger me-2" style="font-size: 10px;"></i>Pending</span>
+                        <span class="fw-bold">25%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Attendance Trend -->
+    <div class="col-lg-6">
+        <div class="widget-card">
+            <div class="card-header">
+                <h5 class="mb-0">Attendance Trend</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="attendanceChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity & Timetable -->
+    <div class="col-lg-6">
+        <div class="widget-card">
+            <div class="card-header d-flex justify-content-between">
+                <h5 class="mb-0">Recent Activity</h5>
+                <a href="#" class="text-primary text-decoration-none small fw-bold">View All</a>
+            </div>
+            <div class="card-body p-4">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <p class="mb-1 fw-bold">Attendance Marked Present</p>
+                        <p class="text-muted small mb-0">Theory of Computation • Today, 10:30 AM</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot" style="background:var(--warning-color); box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.2);"></div>
+                        <p class="mb-1 fw-bold">New Notice: Exam Schedule</p>
+                        <p class="text-muted small mb-0">From Exam Dept • Yesterday, 04:15 PM</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot" style="background:var(--success-color); box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.2);"></div>
+                        <p class="mb-1 fw-bold">Result Published: Semester 3</p>
+                        <p class="text-muted small mb-0">SGPA: 8.5 • 3 Days ago</p>
+                    </div>
+                    <div class="timeline-item mb-0">
+                        <div class="timeline-dot" style="background:var(--danger-color); box-shadow: 0 0 0 3px rgba(247, 37, 133, 0.2);"></div>
+                        <p class="mb-1 fw-bold">Fee Reminder</p>
+                        <p class="text-muted small mb-0">Sem 4 Tuitions: Due in 5 Days</p>
+                    </div>
+                </div>
+                
+                <h6 class="fw-bold mt-4 mb-3 border-top pt-4">Today's Timetable Preview</h6>
+                <div class="d-flex align-items-center mb-2 bg-light p-2 rounded">
+                    <div class="bg-white rounded px-3 py-1 shadow-sm text-center me-3 border-start border-primary border-4">
+                        <span class="d-block fw-bold text-dark">11:00</span>
+                        <span class="small text-muted">AM</span>
+                    </div>
+                    <div>
+                        <span class="fw-bold d-block">Data Structures</span>
+                        <span class="small text-muted"><i class="fas fa-map-marker-alt me-1"></i> Room 302</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<!-- Serialize Django context data into JS variables securely -->
+{{ attendance_json|json_script:"att-data" }}
+{{ marks_json|json_script:"marks-data" }}
+{{ fees_json|json_script:"fees-data" }}
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Current date formatting
+        const dateOpt = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('currentDate').innerText = new Date().toLocaleDateString('en-US', dateOpt);
+
+        // Fetch securely embedded JSON data
+        const attContext = JSON.parse(document.getElementById('att-data').textContent);
+        const marksContext = JSON.parse(document.getElementById('marks-data').textContent);
+        const feesContext = JSON.parse(document.getElementById('fees-data').textContent);
+
+        // Common chart configs
+        if(typeof Chart !== 'undefined') {
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.color = '#a3aed1';
+
+            // 1. Marks Bar Chart
+            new Chart(document.getElementById('marksChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: marksContext.labels,
+                    datasets: [{
+                        label: 'Score',
+                        data: marksContext.data,
+                        backgroundColor: '#4361ee',
+                        borderRadius: 6,
+                        barThickness: 30
+                    }]
+                },
+                options: {
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, max: 100, grid: { borderDash: [5,5], color: '#f0f2f8' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // 2. Fees Doughnut Chart
+            new Chart(document.getElementById('feesChart').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Paid', 'Pending'],
+                    datasets: [{
+                        data: [feesContext.paid, feesContext.pending],
+                        backgroundColor: ['#4cc9f0', '#f72585'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    plugins: { legend: { display: false } },
+                    cutout: '75%'
+                }
+            });
+
+            // 3. Attendance Trend Chart
+            new Chart(document.getElementById('attendanceChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: attContext.labels,
+                    datasets: [{
+                        label: 'Attendance %',
+                        data: attContext.data,
+                        borderColor: '#3f37c9',
+                        backgroundColor: 'rgba(67, 97, 238, 0.15)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#3f37c9',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, max: 100, grid: { borderDash: [5,5], color: '#f0f2f8' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

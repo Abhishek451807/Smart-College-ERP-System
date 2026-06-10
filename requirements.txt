@@ -1,0 +1,43 @@
+# Smart College ERP - Production Requirements
+# ============================================
+
+Django>=4.2,<5.0
+djangorestframework
+django-crispy-forms
+crispy-bootstrap5
+psycopg2-binary
+pillow
+
+# Production Server
+gunicorn==21.2.0
+
+# WhiteNoise for static files
+whitenoise==6.6.0
+
+# Environ for environment variables
+django-environ==0.11.2
+
+# Django CORS Headers
+django-cors-headers==4.3.1
+
+# Markdown support
+markdown==3.5.2
+
+# Cache framework
+django-redis==5.4.0
+
+# Celery for background tasks
+celery==5.3.4
+
+# ReportLab for PDF generation
+reportlab==4.0.9
+
+# OpenPyXL for Excel export
+openpyxl==3.1.2
+
+# cryptography for various features
+cryptography==42.0.2
+
+# Additional utilities
+python-dateutil==2.8.2
+pytz==2024.1

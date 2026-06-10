@@ -1,0 +1,296 @@
+{% extends 'base_premium.html' %}
+{% block page_title %}Finance & Accounts Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="welcome-banner" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%);">
+            <div class="welcome-content">
+                <h1 class="welcome-title">Welcome, {{ user.get_full_name|default:user.username }}! 💼</h1>
+                <p class="welcome-subtitle">Here is the latest overview of the college's finance and fee collection.</p>
+                
+                <div class="welcome-stats">
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-value">₹{{ paid_fees|default:0 }}</div>
+                        <div class="welcome-stat-label">Total Collected</div>
+                    </div>
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-value">₹{{ pending_fees|default:0 }}</div>
+                        <div class="welcome-stat-label">Pending Dues</div>
+                    </div>
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-value">{{ collection_rate|default:0 }}%</div>
+                        <div class="welcome-stat-label">Collection Rate</div>
+                    </div>
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-value">{{ pending_students_count|default:0 }}</div>
+                        <div class="welcome-stat-label">Defaulters</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="welcome-actions d-none d-lg-block">
+                <button class="btn btn-light text-success">
+                    <i class="fas fa-file-excel me-2"></i> Export Ledger
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <!-- Collected Fees Card -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card animate-fade-in delay-1">
+            <div class="stat-card-header">
+                <div>
+                    <h6 class="stat-card-title">Collected Revenue</h6>
+                </div>
+                <div class="stat-card-icon success">
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+            </div>
+            <div class="stat-card-value">
+                ₹<span>{{ paid_fees }}</span>
+            </div>
+            <div class="stat-card-footer positive">
+                <i class="fas fa-arrow-up me-1"></i>
+                <span>+12% this month</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pending Dues Card -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card animate-fade-in delay-2">
+            <div class="stat-card-header">
+                <div>
+                    <h6 class="stat-card-title">Pending Fees</h6>
+                </div>
+                <div class="stat-card-icon danger">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+            </div>
+            <div class="stat-card-value">
+                ₹<span>{{ pending_fees }}</span>
+            </div>
+            <div class="stat-card-footer negative">
+                <i class="fas fa-arrow-down me-1"></i>
+                <span>Action Required</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Defaulters Card -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card animate-fade-in delay-3">
+            <div class="stat-card-header">
+                <div>
+                    <h6 class="stat-card-title">Defaulters</h6>
+                </div>
+                <div class="stat-card-icon warning">
+                    <i class="fas fa-users-slash"></i>
+                </div>
+            </div>
+            <div class="stat-card-value">
+                <span class="counter-animate" data-target="{{ pending_students_count }}">0</span>
+            </div>
+            <div class="stat-card-footer neutral">
+                <i class="fas fa-envelope me-1 text-warning"></i>
+                <span>Send Reminders</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Collection Rate Card -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card animate-fade-in delay-4">
+            <div class="stat-card-header">
+                <div>
+                    <h6 class="stat-card-title">Collection Rate</h6>
+                </div>
+                <div class="stat-card-icon info">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+            </div>
+            <div class="stat-card-value">
+                <span class="counter-animate" data-target="{{ collection_rate }}">0</span>%
+            </div>
+            <div class="stat-card-footer positive">
+                <i class="fas fa-check-circle me-1"></i>
+                <span>Above Target</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row g-4 mb-4">
+    <!-- Revenue Trend Chart -->
+    <div class="col-lg-8">
+        <div class="widget-card animate-fade-in">
+            <div class="widget-card-header">
+                <h5 class="widget-card-title">Revenue Trend (Last 6 Months)</h5>
+            </div>
+            <div class="widget-card-body">
+                <canvas id="revenueChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fee Distribution Doughnut -->
+    <div class="col-lg-4">
+        <div class="widget-card animate-fade-in delay-1">
+            <div class="widget-card-header">
+                <h5 class="widget-card-title">Fee Status Breakdown</h5>
+            </div>
+            <div class="widget-card-body d-flex flex-column align-items-center justify-content-center" style="height: 250px;">
+                <div style="width: 180px; height: 180px;">
+                    <canvas id="feeStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Transactions -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="widget-card animate-fade-in">
+            <div class="widget-card-header">
+                <h5 class="widget-card-title">Recent Transactions</h5>
+                <button class="btn btn-sm btn-outline-primary">View All Receipts</button>
+            </div>
+            <div class="widget-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Receipt No.</th>
+                                <th>Student</th>
+                                <th>Date</th>
+                                <th>Amount Paid</th>
+                                <th class="pe-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for tx in recent_transactions %}
+                            <tr>
+                                <td class="ps-4 fw-bold">#{{ tx.receipt_number|default:"N/A" }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar avatar-sm bg-primary text-white rounded-circle me-2 d-flex justify-content-center align-items-center" style="width:32px;height:32px;">
+                                            {{ tx.student.user.first_name|first|default:tx.student.user.username|first|upper }}
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0 small fw-bold">{{ tx.student.user.get_full_name }}</h6>
+                                            <span class="text-muted small">{{ tx.student.roll_number }} • {{ tx.student.course.name }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ tx.payment_date|date:"d M Y"|default:"N/A" }}</td>
+                                <td class="fw-bold text-success">+₹{{ tx.paid_amount }}</td>
+                                <td class="pe-4">
+                                    {% if tx.pending_amount <= 0 %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Cleared</span>
+                                    {% else %}
+                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Partial</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    <i class="fas fa-receipt fs-2 mb-3"></i>
+                                    <p class="mb-0">No recent transactions found.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+{{ finance_json|json_script:"finance-data" }}
+{{ fee_status_json|json_script:"fee-status-data" }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Helper
+    function getChartData(scriptId) {
+        const script = document.getElementById(scriptId);
+        if (script) {
+            try { return JSON.parse(script.textContent); } 
+            catch (e) { console.error('Error parsing chart data:', e); }
+        }
+        return { labels: [], data: [], paid: 0, pending: 0 };
+    }
+
+    // Revenue Trend Chart
+    const revCtx = document.getElementById('revenueChart');
+    if (revCtx) {
+        const revData = getChartData('finance-data');
+        new Chart(revCtx, {
+            type: 'line',
+            data: {
+                labels: revData.labels,
+                datasets: [{
+                    label: 'Revenue (₹)',
+                    data: revData.data,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#10b981',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    // Fee Status Doughnut Chart
+    const statusCtx = document.getElementById('feeStatusChart');
+    if (statusCtx) {
+        const statusData = getChartData('fee-status-data');
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Collected', 'Pending'],
+                datasets: [{
+                    data: [statusData.paid || 1, statusData.pending || 0],
+                    backgroundColor: ['#10b981', '#ef4444'],
+                    borderWidth: 0,
+                    cutout: '70%'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { 
+                    legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } 
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

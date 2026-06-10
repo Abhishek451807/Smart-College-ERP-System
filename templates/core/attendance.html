@@ -1,0 +1,620 @@
+{% extends 'base_premium.html' %}
+{% block page_title %}Attendance Overview{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Specific styles to match the mockup */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+.page-title {
+    margin: 0;
+    font-weight: 700;
+    color: #1e293b;
+    font-size: 1.5rem;
+}
+.search-bar {
+    position: relative;
+    width: 350px;
+}
+.search-bar input {
+    width: 100%;
+    padding: 0.6rem 1rem 0.6rem 2.5rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background-color: #f8fafc;
+    font-size: 0.85rem;
+    color: #475569;
+}
+.search-bar i {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+}
+
+.card-custom {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid rgba(0,0,0,0.04);
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+    overflow: hidden;
+    height: 100%;
+}
+
+.card-header-custom {
+    padding: 1.25rem 1.5rem;
+    font-weight: 700;
+    color: #1e293b;
+    font-size: 0.95rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Overall Attendance Section */
+.overall-container {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+.overall-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+}
+.chart-wrapper {
+    position: relative;
+    width: 140px;
+    height: 140px;
+}
+.chart-center-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+.chart-center-text h3 {
+    margin: 0;
+    font-weight: 800;
+    color: #1e293b;
+    font-size: 1.5rem;
+}
+.chart-center-text p {
+    margin: 0;
+    font-size: 0.75rem;
+    color: #64748b;
+    font-weight: 600;
+}
+.overall-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+.stat-item {
+    display: flex;
+    flex-direction: column;
+}
+.stat-item .label {
+    font-size: 0.75rem;
+    color: #64748b;
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+}
+.stat-item .value {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+.text-green { color: #10b981; }
+.text-red { color: #ef4444; }
+.text-blue { color: #3b82f6; }
+.trend-footer {
+    background-color: #ecfdf5;
+    color: #10b981;
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+/* Subject Cards Grid */
+.subject-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+}
+.subject-card {
+    padding: 1.25rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+.subject-header {
+    display: flex;
+    gap: 1rem;
+}
+.subject-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+.subject-info h6 {
+    margin: 0 0 0.25rem 0;
+    font-weight: 700;
+    color: #1e293b;
+    font-size: 0.9rem;
+}
+.subject-info h3 {
+    margin: 0;
+    font-weight: 800;
+    font-size: 1.5rem;
+}
+.subject-progress-container {
+    width: 100%;
+}
+.subject-progress-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: #f1f5f9;
+    margin-bottom: 0.75rem;
+    position: relative;
+}
+.subject-progress-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    border-radius: 3px;
+}
+.subject-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.subject-footer .present-text {
+    color: #64748b;
+}
+.badge-status {
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+}
+
+/* Colors for subject cards based on status */
+.subject-card.success .subject-icon { background: #dcfce7; color: #16a34a; }
+.subject-card.success .subject-info h3 { color: #16a34a; }
+.subject-card.success .subject-progress-fill { background: #16a34a; }
+.subject-card.success .badge-status { background: #dcfce7; color: #16a34a; }
+
+.subject-card.warning .subject-icon { background: #fef3c7; color: #f59e0b; }
+.subject-card.warning .subject-info h3 { color: #f59e0b; }
+.subject-card.warning .subject-progress-fill { background: #f59e0b; }
+.subject-card.warning .badge-status { background: #dcfce7; color: #16a34a; } /* "Good" badge is also greenish in screenshot */
+.subject-card.warning .badge-status.good { background: #ecfdf5; color: #10b981; } 
+
+.subject-card.danger .subject-icon { background: #fee2e2; color: #ef4444; }
+.subject-card.danger .subject-info h3 { color: #ef4444; }
+.subject-card.danger .subject-progress-fill { background: #ef4444; }
+.subject-card.danger .badge-status { background: #fee2e2; color: #ef4444; }
+
+/* Middle Row */
+.middle-grid {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.trend-container {
+    padding: 0 1.5rem 1.5rem;
+    height: 250px;
+}
+
+/* Recent Log Table */
+.log-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.log-table th {
+    padding: 1rem 1.5rem;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #64748b;
+    border-bottom: 1px solid #f1f5f9;
+}
+.log-table td {
+    padding: 1rem 1.5rem;
+    font-size: 0.8rem;
+    color: #334155;
+    border-bottom: 1px solid #f1f5f9;
+    font-weight: 500;
+}
+.log-table tr:last-child td {
+    border-bottom: none;
+}
+.log-status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: inline-block;
+}
+.log-status.present { background: #dcfce7; color: #16a34a; }
+.log-status.absent { background: #fee2e2; color: #ef4444; }
+
+.btn-view-all {
+    padding: 0.3rem 0.8rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #3b82f6;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+}
+
+/* Bottom Banner */
+.bottom-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+.banner-left {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+.banner-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #3b82f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+.banner-text h5 {
+    margin: 0 0 0.25rem 0;
+    font-weight: 700;
+    color: #1e293b;
+    font-size: 1rem;
+}
+.banner-text p {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.85rem;
+}
+.banner-right {
+    background: #eff6ff;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.banner-right i {
+    color: #3b82f6;
+    font-size: 1.25rem;
+}
+.banner-right-text p {
+    margin: 0 0 0.25rem 0;
+    color: #1e293b;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+.banner-right-text a {
+    color: #3b82f6;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-decoration: none;
+}
+
+@media (max-width: 991.98px) {
+    .subject-grid, .middle-grid {
+        grid-template-columns: 1fr;
+    }
+    .bottom-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.5rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Attendance Overview</h1>
+    <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search students, subjects, faculty... (Ctrl+K)">
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Overall Attendance -->
+    <div class="col-lg-4">
+        <div class="card-custom">
+            <div class="overall-container">
+                <div class="card-header-custom px-0 pt-0 pb-3">Overall Attendance</div>
+                <div class="overall-content">
+                    <div class="chart-wrapper">
+                        <canvas id="overallAttChart"></canvas>
+                        <div class="chart-center-text">
+                            <h3>{{ percentage }}%</h3>
+                            <p>{% if percentage >= 85 %}Excellent{% elif percentage >= 75 %}Good{% else %}Low{% endif %}</p>
+                        </div>
+                    </div>
+                    <div class="overall-stats">
+                        <div class="stat-item">
+                            <span class="label">Present</span>
+                            <span class="value text-green">{{ present }}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="label">Absent</span>
+                            <span class="value text-red">{{ absent }}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="label">Total Classes</span>
+                            <span class="value text-blue">{{ total }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="trend-footer">
+                    <i class="fas fa-arrow-up"></i> 5% better than last month
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject Cards -->
+    <div class="col-lg-8">
+        <div class="subject-grid">
+            {% for s in subject_attendance_list|slice:":4" %}
+            <div class="subject-card {{ s.color }}">
+                <div class="subject-header">
+                    <div class="subject-icon">
+                        <i class="fas fa-{{ s.icon|default:'book' }}"></i>
+                    </div>
+                    <div class="subject-info">
+                        <h6>{{ s.name }}</h6>
+                        <h3>{{ s.percentage }}%</h3>
+                    </div>
+                </div>
+                <div class="subject-progress-container">
+                    <div class="subject-progress-bar">
+                        <div class="subject-progress-fill" style="width: {{ s.percentage }}%;"></div>
+                    </div>
+                    <div class="subject-footer">
+                        <span class="present-text">Present: {{ s.present }} / {{ s.total }}</span>
+                        <span class="badge-status {% if s.percentage >= 75 and s.percentage < 85 %}good{% endif %}">{{ s.status }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="middle-grid">
+    <!-- Monthly Trend Graph -->
+    <div class="card-custom">
+        <div class="card-header-custom">
+            <span>Monthly Attendance Trend</span>
+            <select class="form-select form-select-sm" style="width: auto; border: none; font-weight: 600; color: #475569; background-color: #f8fafc;">
+                <option>This Semester</option>
+                <option>Last Semester</option>
+            </select>
+        </div>
+        <div class="trend-container">
+            <canvas id="monthlyTrendChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Recent Attendance Log -->
+    <div class="card-custom">
+        <div class="card-header-custom">
+            <span>Recent Attendance Log</span>
+            <button class="btn-view-all">View All</button>
+        </div>
+        <div class="table-responsive">
+            <table class="log-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Subject</th>
+                        <th>Faculty</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in attendances|slice:":5" %}
+                    <tr>
+                        <td>{{ a.date|date:"d M Y" }}</td>
+                        <td>{{ a.subject.name|truncatechars:18 }}</td>
+                        <td>{{ a.faculty.user.get_full_name|default:a.faculty.user.username }}</td>
+                        <td>
+                            {% if request.user.student_profile in a.students_present.all %}
+                            <span class="log-status present">Present</span>
+                            {% else %}
+                            <span class="log-status absent">Absent</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-4 text-muted">No attendance records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Banner -->
+<div class="bottom-banner">
+    <div class="banner-left">
+        <div class="banner-icon">
+            <i class="far fa-calendar-check"></i>
+        </div>
+        <div class="banner-text">
+            <h5>Attendance matters!</h5>
+            <p>Consistent attendance helps you learn better and achieve more.</p>
+        </div>
+    </div>
+    <div class="banner-right">
+        <i class="fas fa-chart-line"></i>
+        <div class="banner-right-text">
+            <p>You need 75% attendance to be eligible for exams.</p>
+            <a href="#">View Attendance Policy &rarr;</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        initAttendancePageCharts();
+    });
+
+    function initAttendancePageCharts() {
+        // 1. Overall Attendance Doughnut Chart
+        const overallCtx = document.getElementById('overallAttChart');
+        if (overallCtx) {
+            new Chart(overallCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Present', 'Absent'],
+                    datasets: [{
+                        data: [{{ present }}, {{ absent }}],
+                        backgroundColor: ['#10b981', '#f1f5f9'],
+                        borderWidth: 0,
+                        cutout: '80%',
+                        borderRadius: 20
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                    rotation: 180
+                }
+            });
+        }
+
+        // 2. Monthly Trend Line Chart
+        const trendCtx = document.getElementById('monthlyTrendChart');
+        if (trendCtx) {
+            const labels = {{ trend_labels|safe|default:"['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']" }};
+            const data = {{ trend_data|safe|default:"[88, 82, 85, 90, 87, 86]" }};
+            
+            // Create gradient
+            let gradient = trendCtx.getContext('2d').createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(59, 130, 246, 0.2)');
+            gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+
+            new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Attendance %',
+                        data: data,
+                        borderColor: '#3b82f6',
+                        backgroundColor: gradient,
+                        borderWidth: 2,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#3b82f6',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y + '%';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                stepSize: 25,
+                                color: '#64748b',
+                                font: { size: 11 },
+                                callback: function(value) { return value + '%'; }
+                            },
+                            border: { display: false },
+                            grid: { color: 'rgba(0,0,0,0.03)' }
+                        },
+                        x: { 
+                            ticks: { color: '#64748b', font: { size: 11 } },
+                            border: { display: false },
+                            grid: { display: false } 
+                        }
+                    },
+                    // Add text labels on points
+                    animation: {
+                        onComplete: function(animation) {
+                            var chartInstance = animation.chart;
+                            var ctx = chartInstance.ctx;
+                            ctx.font = "bold 11px sans-serif";
+                            ctx.fillStyle = "#475569";
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'bottom';
+
+                            chartInstance.data.datasets.forEach(function(dataset, i) {
+                                var meta = chartInstance.getDatasetMeta(i);
+                                meta.data.forEach(function(bar, index) {
+                                    var data = dataset.data[index];
+                                    ctx.fillText(data + '%', bar.x, bar.y - 10);
+                                });
+                            });
+                        }
+                    }
+                }
+            });
+        }
+    }
+</script>
+{% endblock %}
